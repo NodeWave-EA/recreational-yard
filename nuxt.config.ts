@@ -1,15 +1,76 @@
-const siteUrl = process.env.NUXT_PUBLIC_SITE_URL
-  || (process.env.NODE_ENV === 'production' ? 'https://recreational-yard.vercel.app' : 'http://localhost:3000')
-
 export default defineNuxtConfig({
+  modules: [
+    '@nuxt/ui',
+    '@vueuse/nuxt/module',
+    '@nuxt/image',
+    'nuxt-studio',
+    '@nuxt/content',
+    '@nuxt/icon/module',
+    '@nuxtjs/turnstile',
+    '@nuxt/fonts',
+    '@nuxtjs/seo',
+    '@nuxt/scripts',
+  ],
 
-  modules: ['@nuxt/eslint', '@nuxt/ui', '@vueuse/nuxt/module', '@nuxt/image', 'nuxt-studio', '@nuxt/content', '@nuxt/icon/module', '@nuxtjs/turnstile', '@nuxt/fonts', '@nuxtjs/seo', '@nuxt/hints', '@nuxt/a11y', '@nuxt/scripts', '@nuxt/devtools', '@nuxtjs/robots'],
+  $development: {
+    modules: [
+      '@nuxt/eslint',
+      '@nuxt/hints',
+      '@nuxt/a11y',
+      '@nuxt/devtools',
+    ],
+
+    devtools: {
+      enabled: true,
+    },
+
+    debug: {
+      hydration: true,
+      perf: true,
+      nitro: true,
+      modules: true,
+      templates: true,
+      hooks: true,
+      router: true,
+      watchers: true,
+    },
+
+    linkChecker: {
+      showLiveInspections: true,
+    },
+
+    nuxtseo: {
+      tips: true,
+    },
+
+    robots: {
+      debug: true,
+    },
+  },
+
+  $production: {
+    devtools: {
+      enabled: false,
+    },
+
+    linkChecker: {
+      showLiveInspections: false,
+    },
+
+    nuxtseo: {
+      tips: false,
+    },
+
+    robots: {
+      debug: false,
+    },
+
+    schemaOrg: {
+      minify: true,
+    },
+  },
 
   ssr: true,
-
-  devtools: {
-    enabled: process.env.NODE_ENV !== 'production',
-  },
 
   app: {
     buildAssetsDir: '/_nuxt/',
@@ -50,7 +111,7 @@ export default defineNuxtConfig({
   },
 
   site: {
-    url: siteUrl,
+    url: process.env.NUXT_PUBLIC_SITE_URL,
     name: 'Recreation Yard Limited',
     description: 'Your space for recreation, active living, sports and shared experiences.',
     defaultLocale: 'en',
@@ -69,17 +130,21 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
 
-    smtpHost: process.env.NUXT_SMTP_HOST || 'smtp.gmail.com',
-    smtpPort: process.env.NUXT_SMTP_PORT || '587',
-    smtpUser: process.env.NUXT_SMTP_USER || '',
-    smtpPass: process.env.NUXT_SMTP_PASS || '',
-    smtpFrom: process.env.NUXT_SMTP_FROM || 'relax@recreationyard.com',
-    contactRecipient: process.env.NUXT_CONTACT_RECIPIENT || 'relax@recreationyard.com',
-    turnstileSecretKey: process.env.NUXT_TURNSTILE_SECRET_KEY || '',
+    turnstile: {
+      secretKey: process.env.NUXT_TURNSTILE_SECRET_KEY,
+    },
+
+    smtpHost: process.env.NUXT_SMTP_HOST,
+    smtpPort: process.env.NUXT_SMTP_PORT,
+    smtpUser: process.env.NUXT_SMTP_USER,
+    smtpPass: process.env.NUXT_SMTP_PASS,
+    smtpFrom: process.env.NUXT_SMTP_FROM,
+    contactRecipient: process.env.NUXT_CONTACT_RECIPIENT,
+    turnstileSecretKey: process.env.NUXT_TURNSTILE_SECRET_KEY,
 
     public: {
-      turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || '',
-      siteUrl,
+      turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY,
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL,
     },
   },
 
@@ -110,6 +175,27 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: 'vercel',
+    compressPublicAssets: true,
+    externals: {
+      inline: [
+        'unhead',
+        '@unhead/ssr',
+        '@unhead/vue',
+        '@unhead/schema-org',
+      ],
+    },
+    prerender: {
+      crawlLinks: true,
+      failOnError: false,
+      ignore: [
+        '/**?*',
+        '/**/*.md',
+        '/_vercel/image/**',
+        '/_vercel/image',
+        '/editor/**',
+        '/__nuxt_studio/**',
+      ],
+    },
     serverAssets: [
       {
         baseName: 'gallery',
@@ -160,7 +246,6 @@ export default defineNuxtConfig({
     runOnBuild: true,
     failOnError: false,
     fetchRemoteUrls: false,
-    showLiveInspections: true,
     excludePages: ['/search'],
     report: {
       publish: true,
@@ -171,31 +256,21 @@ export default defineNuxtConfig({
 
   nuxtseo: {
     enabled: true,
-    tips: true,
   },
 
   ogImage: {
     enabled: true,
   },
 
-  prerender: {
-    crawlLinks: true,
-    ignore: [
-      '/**?*',
-      '/_vercel/image/**',
-      '/_vercel/image',
-    ],
-  },
-
   robots: {
     enabled: true,
-    debug: true,
     header: true,
     metaTag: true,
     groups: [
       {
         userAgent: '*',
         allow: '/',
+        disallow: ['/search', '/editor', '/__nuxt_studio'],
         contentUsage: {
           'bots': 'y',
           'train-ai': 'y',
@@ -214,7 +289,6 @@ export default defineNuxtConfig({
   schemaOrg: {
     enabled: true,
     defaults: true,
-    minify: process.env.NODE_ENV === 'production',
   },
 
   seo: {
@@ -238,7 +312,7 @@ export default defineNuxtConfig({
     discoverImages: true,
     discoverVideos: true,
     sitemapName: 'sitemap.xml',
-    exclude: ['/search'],
+    exclude: ['/search', '/editor/**', '/__nuxt_studio/**'],
     defaults: {
       changefreq: 'weekly',
       priority: 0.7,
@@ -266,6 +340,6 @@ export default defineNuxtConfig({
   },
 
   turnstile: {
-    siteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || '',
+    siteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY,
   },
 })
